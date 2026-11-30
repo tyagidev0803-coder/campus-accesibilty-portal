@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusAccess — Campus Accessibility Information Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* High-visibility keyboard focus rings for accessibility */
+    *:focus-visible {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+  <!-- Skip to Main Content Link for Screen Readers & Keyboard Users -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-blue-700 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:font-semibold shadow-lg">
+    Skip to main content
+  </a>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3.5 gap-3">
+        <!-- Brand / Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+            <!-- Universal Accessibility Icon SVG -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="2" fill="currentColor" stroke="none"></circle>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 9h14M12 9v5m0 0l-3 6m3-6l3 6"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">CampusAccess</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                Portal v2.0
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">University Campus Accessibility &amp; Barrier Tracker</p>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onclick="openIssueModal()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition cursor-pointer"
+            aria-label="Report an accessibility barrier or issue"
+          >
+            <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+            </svg>
+            <span>Report Barrier</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="openFacilityModal()"
+            class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 shadow-sm transition cursor-pointer"
+            aria-label="Add new campus facility accessibility record"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+            </svg>
+            <span>Add Facility</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Data Utility Bar -->
+      <div class="flex flex-wrap items-center justify-between border-t border-slate-100 py-2 gap-2">
+        <nav class="flex items-center gap-1" aria-label="Portal Views">
+          <button
+            type="button"
+            id="tab-directory"
+            onclick="switchView('directory')"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-50 text-blue-700 transition cursor-pointer"
+            aria-current="page"
+          >
+            Facilities Directory
+          </button>
+          <button
+            type="button"
+            id="tab-issues"
+            onclick="switchView('issues')"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer"
+          >
+            <span>Issue &amp; Progress Tracker</span>
+            <span id="nav-open-issues-badge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800">0</span>
+          </button>
+        </nav>
+
+        <!-- Data Export / Reset Utilities -->
+        <div class="flex items-center gap-2 text-xs">
+          <button
+            type="button"
+            onclick="exportDataCSV()"
+            class="px-2.5 py-1.5 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            title="Download facilities report as CSV for Excel"
+          >
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onclick="exportDataJSON()"
+            class="px-2.5 py-1.5 rounded-lg font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition cursor-pointer"
+            title="Download full backup as JSON"
+          >
+            Export JSON
+          </button>
+          <button
+            type="button"
+            onclick="openResetModal()"
+            class="px-2.5 py-1.5 rounded-lg font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition cursor-pointer"
+            title="Restore default university sample data"
+          >
+            Reset Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Dashboard / KPI Summary Section -->
+    <section aria-labelledby="dashboard-heading" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+        <h2 id="dashboard-heading" class="text-base font-bold text-slate-800 uppercase tracking-wider">
+          Campus Accessibility Overview
+        </h2>
+        <p id="last-updated-text" class="text-xs text-slate-500">Synced with browser storage</p>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Total Facilities -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Total Campus Locations</p>
+            <p id="kpi-total" class="text-3xl font-extrabold text-slate-900 mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-1.5">Audited buildings &amp; hubs</p>
+          </div>
+          <div class="p-3 rounded-xl bg-blue-50 text-blue-700" aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Card 2: Fully Accessible -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Fully Accessible</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <p id="kpi-accessible" class="text-3xl font-extrabold text-emerald-700">0</p>
+              <span id="kpi-accessible-pct" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0%</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1.5">Meets full barrier-free standards</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 text-emerald-700" aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Card 3: Needs Attention / Under Maintenance -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Needs Attention</p>
+            <p id="kpi-attention" class="text-3xl font-extrabold text-amber-600 mt-1">0</p>
+            <p class="text-xs text-slate-500 mt-1.5">Partial, maintenance, or barriers</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 text-amber-700" aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Card 4: Open Barrier Reports -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-sm font-medium text-slate-500">Open Barrier Reports</p>
+            <p id="kpi-open-issues" class="text-3xl font-extrabold text-rose-700 mt-1">0</p>
+            <p id="kpi-resolved-subtext" class="text-xs text-slate-500 mt-1.5">0 resolved to date</p>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 text-rose-700" aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Status Breakdown Bar & Feature Coverage -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-sm font-bold text-slate-800">Campus Accessibility Status Distribution</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Fully Accessible</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Partially Accessible</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Under Maintenance</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>Inaccessible / Barrier</span>
+            </div>
+          </div>
+          <!-- Segmented Progress Bar -->
+          <div id="status-distribution-bar" class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex" role="img" aria-label="Accessibility status breakdown bar">
+            <!-- Dynamically populated -->
+          </div>
+          <div id="status-distribution-labels" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-xs text-slate-600">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800 mb-2">Top Available Infrastructure</h3>
+            <div id="feature-summary-list" class="space-y-2 text-xs">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: FACILITIES DIRECTORY -->
+    <section id="view-directory" aria-labelledby="directory-heading" class="space-y-4">
+      <!-- Search & Filter Control Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 id="directory-heading" class="text-lg font-bold text-slate-900">Campus Facilities &amp; Buildings</h2>
+          <span id="results-counter" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full self-start sm:self-auto">
+            Showing 0 locations
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <!-- Search Input -->
+          <div class="md:col-span-5">
+            <label for="search-input" class="block text-xs font-semibold text-slate-700 mb-1">Search Location, Zone, or Feature</label>
+            <div class="relative">
+              <input
+                type="search"
+                id="search-input"
+                oninput="applyFilters()"
+                placeholder="e.g. Central Library, Ramp, Lift, Braille..."
+                class="w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600"
+              />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Category Filter -->
+          <div class="md:col-span-3">
+            <label for="filter-category" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+            <select
+              id="filter-category"
+              onchange="applyFilters()"
+              class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:border-blue-600"
+            >
+              <option value="ALL">All Categories</option>
+              <option value="Academic Blocks">Academic Blocks</option>
+              <option value="Hostels & Residential">Hostels &amp; Residential</option>
+              <option value="Labs & Libraries">Labs &amp; Libraries</option>
+              <option value="Dining & Recreation">Dining &amp; Recreation</option>
+              <option value="Transit & Parking">Transit &amp; Parking</option>
+              <option value="Medical & Admin">Medical &amp; Admin</option>
+            </select>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="md:col-span-3">
+            <label for="filter-status" class="block text-xs font-semibold text-slate-700 mb-1">Accessibility Status</label>
+            <select
+              id="filter-status"
+              onchange="applyFilters()"
+              class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:border-blue-600"
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="Fully Accessible">Fully Accessible</option>
+              <option value="Partially Accessible">Partially Accessible</option>
+              <option value="Under Maintenance">Under Maintenance</option>
+              <option value="Inaccessible / Barrier Reported">Inaccessible / Barrier Reported</option>
+            </select>
+          </div>
+
+          <!-- Clear Filters Button -->
+          <div class="md:col-span-1 flex items-end">
+            <button
+              type="button"
+              onclick="resetFilters()"
+              class="w-full py-2.5 px-3 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl transition cursor-pointer"
+              title="Clear all search and filter selections"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Facilities Grid -->
+      <div id="facilities-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Dynamically rendered facility cards -->
+      </div>
+
+      <!-- Empty State for Directory -->
+      <div id="facilities-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+        <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900">No matching campus locations found</h3>
+        <p class="text-sm text-slate-500 max-w-md mx-auto">Try clearing your search filters or add a new campus building accessibility record.</p>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer">
+          Reset Filters
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ISSUE & PROGRESS TRACKER -->
+    <section id="view-issues" class="hidden space-y-4" aria-labelledby="issues-heading">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 id="issues-heading" class="text-lg font-bold text-slate-900">Barrier Reports &amp; Resolution Progress</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Track maintenance tickets and update resolution stages in real time.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="issue-status-filter" class="sr-only">Filter issues by progress status</label>
+          <select
+            id="issue-status-filter"
+            onchange="renderIssues()"
+            class="px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-900"
+          >
+            <option value="ALL">All Progress Stages</option>
+            <option value="Reported">Reported</option>
+            <option value="Maintenance Scheduled">Maintenance Scheduled</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <button
+            type="button"
+            onclick="openIssueModal()"
+            class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-amber-600 text-white hover:bg-amber-700 transition cursor-pointer"
+          >
+            + Log New Barrier
+          </button>
+        </div>
+      </div>
+
+      <!-- Issues List -->
+      <div id="issues-list" class="space-y-3">
+        <!-- Dynamically rendered issue tracker items -->
+      </div>
+
+      <div id="issues-empty" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+        <p class="text-base font-bold text-slate-800">No barrier reports match this filter</p>
+        <p class="text-sm text-slate-500">All clear! You can log a new barrier report if an accessibility issue arises on campus.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p><strong>CampusAccess Portal</strong> — Designed for Inclusive Campus Navigation &amp; Facility Auditing</p>
+      <p>Data persists locally in your browser &bull; Exportable to CSV/JSON</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: ADD / EDIT CAMPUS FACILITY RECORD                            -->
+  <!-- ===================================================================== -->
+  <div id="facility-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="facility-modal-title">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-6 my-8 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="facility-modal-title" class="text-lg font-extrabold text-slate-900">Add Campus Facility Record</h3>
+        <button type="button" onclick="closeFacilityModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="facility-form" novalidate onsubmit="handleFacilitySubmit(event)" class="space-y-4">
+        <input type="hidden" id="facility-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Building Name -->
+          <div>
+            <label for="facility-name" class="block text-xs font-bold text-slate-700 mb-1">
+              Building / Facility Name <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="facility-name"
+              required
+              placeholder="e.g., Central Library"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-blue-600"
+            />
+            <p id="err-facility-name" class="hidden text-xs font-medium text-rose-600 mt-1" role="alert"></p>
+          </div>
+
+          <!-- Campus Zone / Sector -->
+          <div>
+            <label for="facility-zone" class="block text-xs font-bold text-slate-700 mb-1">
+              Campus Zone / Sector <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="facility-zone"
+              required
+              placeholder="e.g., North Academic Quad, Gate 2"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-blue-600"
+            />
+            <p id="err-facility-zone" class="hidden text-xs font-medium text-rose-600 mt-1" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Category -->
+          <div>
+            <label for="facility-category" class="block text-xs font-bold text-slate-700 mb-1">
+              Facility Category <span class="text-rose-600">*</span>
+            </label>
+            <select id="facility-category" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:border-blue-600">
+              <option value="Academic Blocks">Academic Blocks</option>
+              <option value="Hostels & Residential">Hostels &amp; Residential</option>
+              <option value="Labs & Libraries">Labs &amp; Libraries</option>
+              <option value="Dining & Recreation">Dining &amp; Recreation</option>
+              <option value="Transit & Parking">Transit &amp; Parking</option>
+              <option value="Medical & Admin">Medical &amp; Admin</option>
+            </select>
+          </div>
+
+          <!-- Accessibility Status -->
+          <div>
+            <label for="facility-status" class="block text-xs font-bold text-slate-700 mb-1">
+              Accessibility Status <span class="text-rose-600">*</span>
+            </label>
+            <select id="facility-status" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:border-blue-600">
+              <option value="Fully Accessible">Fully Accessible</option>
+              <option value="Partially Accessible">Partially Accessible</option>
+              <option value="Under Maintenance">Under Maintenance</option>
+              <option value="Inaccessible / Barrier Reported">Inaccessible / Barrier Reported</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Accessibility Features Checkboxes -->
+        <fieldset class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70">
+          <legend class="text-xs font-bold text-slate-700 px-1.5">Available Accessibility Features</legend>
+          <div id="features-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-1">
+            <!-- Populated dynamically from FEATURE_OPTIONS -->
+          </div>
+        </fieldset>
+
+        <!-- Detailed Notes -->
+        <div>
+          <label for="facility-notes" class="block text-xs font-bold text-slate-700 mb-1">
+            Entrance &amp; Navigation Notes <span class="text-rose-600">*</span>
+          </label>
+          <textarea
+            id="facility-notes"
+            rows="3"
+            required
+            placeholder="Describe ramp gradient, elevator floor access, restroom location, or temporary obstructions..."
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-blue-600"
+          ></textarea>
+          <p id="err-facility-notes" class="hidden text-xs font-medium text-rose-600 mt-1" role="alert"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeFacilityModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 shadow-sm cursor-pointer">
+            Save Facility Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: REPORT ACCESSIBILITY BARRIER / ISSUE                         -->
+  <!-- ===================================================================== -->
+  <div id="issue-modal" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="issue-modal-title">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-5 sm:p-6 my-8 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="issue-modal-title" class="text-lg font-extrabold text-slate-900">Report Accessibility Barrier</h3>
+        <button type="button" onclick="closeIssueModal()" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="issue-form" novalidate onsubmit="handleIssueSubmit(event)" class="space-y-4">
+        <div>
+          <label for="issue-facility-select" class="block text-xs font-bold text-slate-700 mb-1">
+            Affected Campus Location <span class="text-rose-600">*</span>
+          </label>
+          <select id="issue-facility-select" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:border-blue-600">
+            <!-- Dynamically populated with facilities -->
+          </select>
+          <p id="err-issue-facility" class="hidden text-xs font-medium text-rose-600 mt-1" role="alert"></p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="issue-type" class="block text-xs font-bold text-slate-700 mb-1">Barrier Type</label>
+            <select id="issue-type" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="Elevator / Lift Outage">Elevator / Lift Outage</option>
+              <option value="Blocked / Damaged Ramp">Blocked / Damaged Ramp</option>
+              <option value="Restroom Accessibility">Restroom Accessibility</option>
+              <option value="Signage / Tactile Path">Signage / Tactile Path</option>
+              <option value="Automatic Door Malfunction">Automatic Door Malfunction</option>
+              <option value="Other Access Barrier">Other Access Barrier</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="issue-priority" class="block text-xs font-bold text-slate-700 mb-1">Severity Level</label>
+            <select id="issue-priority" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white">
+              <option value="High">High (Blocks Access)</option>
+              <option value="Medium" selected>Medium (Partial Delay)</option>
+              <option value="Low">Low (Minor Improvement)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="issue-description" class="block text-xs font-bold text-slate-700 mb-1">
+            Barrier Description &amp; Exact Spot <span class="text-rose-600">*</span>
+          </label>
+          <textarea
+            id="issue-description"
+            rows="3"
+            required
+            placeholder="Describe the barrier clearly (e.g., West wing elevator stuck on 2nd floor)..."
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-blue-600"
+          ></textarea>
+          <p id="err-issue-description" class="hidden text-xs font-medium text-rose-600 mt-1" role="alert"></p>
+        </div>
+
+        <div>
+          <label for="issue-reporter" class="block text-xs font-bold text-slate-700 mb-1">
+            Reported By (Name or Role) <span class="text-rose-600">*</span>
+          </label>
+          <input
+            type="text"
+            id="issue-reporter"
+            required
+            placeholder="e.g., Riya Sharma (B.Tech Student) or Campus Facilities"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:border-blue-600"
+          />
+          <p id="err-issue-reporter" class="hidden text-xs font-medium text-rose-600 mt-1" role="alert"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeIssueModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 shadow-sm cursor-pointer">
+            Submit Barrier Report
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: CONFIRM DELETE / RESET DIALOG (No native confirm() used)     -->
+  <!-- ===================================================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+      <h3 id="confirm-modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-600">Are you sure you want to proceed?</p>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 cursor-pointer">
+          Cancel
+        </button>
+        <button type="button" id="confirm-modal-action-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 cursor-pointer">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Region -->
+  <div id="toast-container" aria-live="polite" aria-atomic="true" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+    <!-- Toast messages injected here -->
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CONSTANTS & INITIAL SAMPLE DATA
+       ========================================================================== */
+    const STORAGE_KEYS = {
+      FACILITIES: 'campus_access_facilities_v2',
+      ISSUES: 'campus_access_issues_v2'
+    };
+
+    const FEATURE_OPTIONS = [
+      'Wheelchair Ramp',
+      'Elevator / Lift',
+      'Accessible Restroom',
+      'Tactile Paving',
+      'Braille Signage',
+      'Automatic Doors',
+      'Reserved Parking',
+      'Assistive Hearing Loop'
+    ];
+
+    const DEFAULT_FACILITIES = [
+      {
+        id: 'fac-101',
+        name: 'Central Library & Digital Commons',
+        zone: 'Central Academic Quad',
+        category: 'Labs & Libraries',
+        status: 'Fully Accessible',
+        features: ['Wheelchair Ramp', 'Elevator / Lift', 'Accessible Restroom', 'Tactile Paving', 'Braille Signage', 'Automatic Doors'],
+        notes: 'Step-free main entrance with automatic sliding doors. Braille directory at reception and accessible restrooms on all 4 floors.',
+        updatedAt: '2026-11-25'
+      },
+      {
+        id: 'fac-102',
+        name: 'Academic Block A (Lecture Halls)',
+        zone: 'North Sector',
+        category: 'Academic Blocks',
+        status: 'Partially Accessible',
+        features: ['Wheelchair Ramp', 'Accessible Restroom', 'Reserved Parking'],
+        notes: 'Ground floor lecture halls 101-106 are fully step-free via East ramp. Upper floors currently lack elevator access.',
+        updatedAt: '2026-11-24'
+      },
+      {
+        id: 'fac-103',
+        name: 'Science & Robotics Lab Complex',
+        zone: 'East Innovation Park',
+        category: 'Labs & Libraries',
+        status: 'Under Maintenance',
+        features: ['Wheelchair Ramp', 'Elevator / Lift', 'Accessible Restroom', 'Tactile Paving'],
+        notes: 'Main passenger lift undergoing scheduled motor upgrade until Friday; service elevator available with security escort.',
+        updatedAt: '2026-11-28'
+      },
+      {
+        id: 'fac-104',
+        name: 'Kaveri Boys & Girls Hostel Wing B',
+        zone: 'South Residential Zone',
+        category: 'Hostels & Residential',
+        status: 'Fully Accessible',
+        features: ['Wheelchair Ramp', 'Elevator / Lift', 'Accessible Restroom', 'Tactile Paving', 'Reserved Parking'],
+        notes: 'Dedicated ground-floor accessible rooms with widened doorways, roll-in showers, and tactile pathways to dining hall.',
+        updatedAt: '2026-11-20'
+      },
+      {
+        id: 'fac-105',
+        name: 'Main Convocation Auditorium',
+        zone: 'West Cultural Plaza',
+        category: 'Dining & Recreation',
+        status: 'Fully Accessible',
+        features: ['Wheelchair Ramp', 'Elevator / Lift', 'Accessible Restroom', 'Assistive Hearing Loop', 'Reserved Parking'],
+        notes: 'Dedicated wheelchair seating bays in rows A and M, stage access ramp, and induction hearing loop installed.',
+        updatedAt: '2026-11-22'
+      },
+      {
+        id: 'fac-106',
+        name: 'Campus Shuttle Hub & Gate 1 Parking',
+        zone: 'Main Entrance',
+        category: 'Transit & Parking',
+        status: 'Inaccessible / Barrier Reported',
+        features: ['Tactile Paving', 'Reserved Parking'],
+        notes: 'Curb cut near Bay 3 damaged due to stormwater pipe work; low-floor shuttle boarding temporarily shifted to Bay 1.',
+        updatedAt: '2026-11-29'
+      },
+      {
+        id: 'fac-107',
+        name: 'University Health Center & Admin Office',
+        zone: 'Central Avenue',
+        category: 'Medical & Admin',
+        status: 'Fully Accessible',
+        features: ['Wheelchair Ramp', 'Accessible Restroom', 'Automatic Doors', 'Braille Signage', 'Reserved Parking'],
+        notes: '24/7 wheelchair loan available at clinic reception. Low-height service counters in Student Affairs office.',
+        updatedAt: '2026-11-26'
+      }
+    ];
+
+    const DEFAULT_ISSUES = [
+      {
+        id: 'iss-201',
+        facilityId: 'fac-106',
+        facilityName: 'Campus Shuttle Hub & Gate 1 Parking',
+        type: 'Blocked / Damaged Ramp',
+        priority: 'High',
+        description: 'Curb ramp at Shuttle Bay 3 is obstructed by construction barricades, preventing wheelchair boarding.',
+        reporter: 'Arjun Mehta (Student Council)',
+        status: 'In Progress',
+        createdAt: '2026-11-28'
+      },
+      {
+        id: 'iss-202',
+        facilityId: 'fac-103',
+        facilityName: 'Science & Robotics Lab Complex',
+        type: 'Elevator / Lift Outage',
+        priority: 'High',
+        description: 'Primary elevator B offline for controller replacement; temporary signage added for East wing lift.',
+        reporter: 'Campus Estate Maintenance',
+        status: 'Maintenance Scheduled',
+        createdAt: '2026-11-27'
+      },
+      {
+        id: 'iss-203',
+        facilityId: 'fac-101',
+        facilityName: 'Central Library & Digital Commons',
+        type: 'Automatic Door Malfunction',
+        priority: 'Low',
+        description: 'Inner vestibule motion sensor sensitivity adjusted and verified working smoothly.',
+        reporter: 'Dr. Sneha Kulkarni (Library Staff)',
+        status: 'Resolved',
+        createdAt: '2026-11-21'
+      }
+    ];
+
+    /* ==========================================================================
+       2. APPLICATION STATE & STORAGE HELPERS
+       ========================================================================== */
+    let facilities = [];
+    let issues = [];
+    let currentView = 'directory';
+    let pendingConfirmCallback = null;
+
+    function loadState() {
+      try {
+        const storedFacilities = localStorage.getItem(STORAGE_KEYS.FACILITIES);
+        const storedIssues = localStorage.getItem(STORAGE_KEYS.ISSUES);
+
+        facilities = storedFacilities ? JSON.parse(storedFacilities) : structuredClone(DEFAULT_FACILITIES);
+        issues = storedIssues ? JSON.parse(storedIssues) : structuredClone(DEFAULT_ISSUES);
+
+        if (!storedFacilities) saveState();
+      } catch (err) {
+        console.error('Error reading localStorage, falling back to default sample data:', err);
+        facilities = structuredClone(DEFAULT_FACILITIES);
+        issues = structuredClone(DEFAULT_ISSUES);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FACILITIES, JSON.stringify(facilities));
+        localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(issues));
+        const now = new Date();
+        document.getElementById('last-updated-text').textContent =
+          `Saved locally at ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      } catch (err) {
+        showToast('Warning: Could not persist data to browser storage.', 'error');
+      }
+    }
+
+    /* ==========================================================================
+       3. UI RENDERING — DASHBOARD, DIRECTORY, AND ISSUE TRACKER
+       ========================================================================== */
+    function renderAll() {
+      renderDashboard();
+      applyFilters();
+      renderIssues();
+    }
+
+    function renderDashboard() {
+      const total = facilities.length;
+      const fullyAccessible = facilities.filter(f => f.status === 'Fully Accessible').length;
+      const partiallyAccessible = facilities.filter(f => f.status === 'Partially Accessible').length;
+      const underMaintenance = facilities.filter(f => f.status === 'Under Maintenance').length;
+      const inaccessible = facilities.filter(f => f.status === 'Inaccessible / Barrier Reported').length;
+      const needsAttention = partiallyAccessible + underMaintenance + inaccessible;
+
+      const openIssues = issues.filter(i => i.status !== 'Resolved').length;
+      const resolvedIssues = issues.filter(i => i.status === 'Resolved').length;
+
+      const accessiblePct = total > 0 ? Math.round((fullyAccessible / total) * 100) : 0;
+
+      // Update KPI Cards
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-accessible').textContent = fullyAccessible;
+      document.getElementById('kpi-accessible-pct').textContent = `${accessiblePct}%`;
+      document.getElementById('kpi-attention').textContent = needsAttention;
+      document.getElementById('kpi-open-issues').textContent = openIssues;
+      document.getElementById('kpi-resolved-subtext').textContent = `${resolvedIssues} resolved to date`;
+      document.getElementById('nav-open-issues-badge').textContent = openIssues;
+
+      // Update Segmented Distribution Bar
+      const barEl = document.getElementById('status-distribution-bar');
+      const labelsEl = document.getElementById('status-distribution-labels');
+
+      if (total === 0) {
+        barEl.innerHTML = `<div class="w-full bg-slate-200"></div>`;
+        labelsEl.innerHTML = `<p class="col-span-4 text-slate-400">No facility data available.</p>`;
+      } else {
+        const segments = [
+          { label: 'Fully Accessible', count: fullyAccessible, color: 'bg-emerald-600' },
+          { label: 'Partially Accessible', count: partiallyAccessible, color: 'bg-sky-500' },
+          { label: 'Under Maintenance', count: underMaintenance, color: 'bg-amber-500' },
+          { label: 'Inaccessible', count: inaccessible, color: 'bg-rose-600' }
+        ];
+
+        barEl.innerHTML = segments.map(seg => {
+          const pct = (seg.count / total) * 100;
+          return pct > 0
+            ? `<div style="width: ${pct}%" class="${seg.color} transition-all duration-300" title="${seg.label}: ${seg.count} (${Math.round(pct)}%)"></div>`
+            : '';
+        }).join('');
+
+        labelsEl.innerHTML = segments.map(seg => {
+          const pct = Math.round((seg.count / total) * 100);
+          return `
+            <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-100 flex items-center justify-between">
+              <span class="truncate">${seg.label}</span>
+              <span class="font-bold text-slate-800 ml-1">${seg.count} (${pct}%)</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Top Features Summary
+      const featureCounts = {};
+      FEATURE_OPTIONS.forEach(feat => featureCounts[feat] = 0);
+      facilities.forEach(f => {
+        (f.features || []).forEach(feat => {
+          if (featureCounts[feat] !== undefined) featureCounts[feat]++;
+        });
+      });
+
+      const topFeatures = Object.entries(featureCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+      const featureListEl = document.getElementById('feature-summary-list');
+      featureListEl.innerHTML = topFeatures.map(([feat, count]) => {
+        const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+        return `
+          <div>
+            <div class="flex justify-between font-medium text-slate-700 mb-0.5">
+              <span>${escapeHTML(feat)}</span>
+              <span class="text-slate-500">${count}/${total} buildings</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-blue-600 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case 'Fully Accessible':
+          return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        case 'Partially Accessible':
+          return 'bg-sky-50 text-sky-800 border-sky-200';
+        case 'Under Maintenance':
+          return 'bg-amber-50 text-amber-800 border-amber-200';
+        case 'Inaccessible / Barrier Reported':
+          return 'bg-rose-50 text-rose-800 border-rose-200';
+        default:
+          return 'bg-slate-100 text-slate-800 border-slate-200';
+      }
+    }
+
+    function applyFilters() {
+      const searchQuery = document.getElementById('search-input').value.trim().toLowerCase();
+      const categoryFilter = document.getElementById('filter-category').value;
+      const statusFilter = document.getElementById('filter-status').value;
+
+      const filtered = facilities.filter(fac => {
+        const matchesCategory = categoryFilter === 'ALL' || fac.category === categoryFilter;
+        const matchesStatus = statusFilter === 'ALL' || fac.status === statusFilter;
+
+        const searchableText = [
+          fac.name,
+          fac.zone,
+          fac.category,
+          fac.notes,
+          ...(fac.features || [])
+        ].join(' ').toLowerCase();
+
+        const matchesSearch = !searchQuery || searchableText.includes(searchQuery);
+        return matchesCategory && matchesStatus && matchesSearch;
+      });
+
+      renderFacilitiesGrid(filtered);
+    }
+
+    function renderFacilitiesGrid(list) {
+      const grid = document.getElementById('facilities-grid');
+      const emptyState = document.getElementById('facilities-empty');
+      const counter = document.getElementById('results-counter');
+
+      counter.textContent = `Showing ${list.length} of ${facilities.length} locations`;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = list.map(fac => {
+        const badgeClass = getStatusBadgeClasses(fac.status);
+        const featuresHtml = (fac.features && fac.features.length > 0)
+          ? fac.features.map(feat => `
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
+                ${escapeHTML(feat)}
+              </span>
+            `).join('')
+          : `<span class="text-xs text-slate-400 italic">No accessibility features tagged</span>`;
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between p-5">
+            <div class="space-y-3">
+              <!-- Top Row: Category & Status Badge -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                  ${escapeHTML(fac.category)}
+                </span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${badgeClass}">
+                  ${escapeHTML(fac.status)}
+                </span>
+              </div>
+
+              <!-- Title & Zone -->
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHTML(fac.name)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                  <span>${escapeHTML(fac.zone)}</span>
+                </p>
+              </div>
+
+              <!-- Notes -->
+              <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                ${escapeHTML(fac.notes)}
+              </p>
+
+              <!-- Feature Chips -->
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Accessibility Features</p>
+                <div class="flex flex-wrap gap-1.5">
+                  ${featuresHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Footer: Quick Status Update + Edit/Delete Actions -->
+            <div class="pt-4 mt-4 border-t border-slate-100 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="quick-status-${fac.id}" class="text-xs font-semibold text-slate-600 shrink-0">Quick Status:</label>
+                <select
+                  id="quick-status-${fac.id}"
+                  onchange="quickUpdateFacilityStatus('${fac.id}', this.value)"
+                  class="text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg px-2 py-1.5 text-slate-800 focus:border-blue-600 w-full max-w-[195px]"
+                >
+                  <option value="Fully Accessible" ${fac.status === 'Fully Accessible' ? 'selected' : ''}>Fully Accessible</option>
+                  <option value="Partially Accessible" ${fac.status === 'Partially Accessible' ? 'selected' : ''}>Partially Accessible</option>
+                  <option value="Under Maintenance" ${fac.status === 'Under Maintenance' ? 'selected' : ''}>Under Maintenance</option>
+                  <option value="Inaccessible / Barrier Reported" ${fac.status === 'Inaccessible / Barrier Reported' ? 'selected' : ''}>Inaccessible / Barrier Reported</option>
+                </select>
+              </div>
+
+              <div class="flex items-center justify-between text-xs">
+                <span class="text-slate-400">Updated: ${escapeHTML(fac.updatedAt || 'Today')}</span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openIssueModal('${fac.id}')"
+                    class="px-2.5 py-1.5 rounded-lg font-semibold text-amber-800 bg-amber-50 hover:bg-amber-100 transition cursor-pointer"
+                    title="Log barrier issue for ${escapeHTML(fac.name)}"
+                  >
+                    Report Issue
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openFacilityModal('${fac.id}')"
+                    class="px-2.5 py-1.5 rounded-lg font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition cursor-pointer"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onclick="confirmDeleteFacility('${fac.id}')"
+                    class="px-2.5 py-1.5 rounded-lg font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+                    aria-label="Delete ${escapeHTML(fac.name)}"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderIssues() {
+      const filterVal = document.getElementById('issue-status-filter').value;
+      const listEl = document.getElementById('issues-list');
+      const emptyEl = document.getElementById('issues-empty');
+
+      const filtered = issues.filter(item => filterVal === 'ALL' || item.status === filterVal);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = filtered.map(issue => {
+        const priorityStyles = {
+          High: 'bg-rose-100 text-rose-800 border-rose-200',
+          Medium: 'bg-amber-100 text-amber-800 border-amber-200',
+          Low: 'bg-slate-100 text-slate-700 border-slate-200'
+        }[issue.priority] || 'bg-slate-100 text-slate-700';
+
+        const stageStyles = {
+          'Reported': 'bg-rose-50 text-rose-700 border-rose-200',
+          'Maintenance Scheduled': 'bg-amber-50 text-amber-800 border-amber-200',
+          'In Progress': 'bg-sky-50 text-sky-800 border-sky-200',
+          'Resolved': 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        }[issue.status] || 'bg-slate-100 text-slate-700';
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${priorityStyles}">
+                  ${escapeHTML(issue.priority)} Priority
+                </span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${stageStyles}">
+                  ${escapeHTML(issue.status)}
+                </span>
+                <span class="text-xs font-semibold text-slate-500">
+                  &bull; ${escapeHTML(issue.type)}
+                </span>
+              </div>
+
+              <h3 class="text-base font-extrabold text-slate-900">${escapeHTML(issue.facilityName)}</h3>
+              <p class="text-sm text-slate-700">${escapeHTML(issue.description)}</p>
+              <p class="text-xs text-slate-500">
+                Reported by <strong class="text-slate-700">${escapeHTML(issue.reporter)}</strong> on ${escapeHTML(issue.createdAt)}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+              <label for="issue-stage-${issue.id}" class="text-xs font-semibold text-slate-600">Progress Stage:</label>
+              <select
+                id="issue-stage-${issue.id}"
+                onchange="updateIssueStage('${issue.id}', this.value)"
+                class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800 focus:border-blue-600"
+              >
+                <option value="Reported" ${issue.status === 'Reported' ? 'selected' : ''}>Reported</option>
+                <option value="Maintenance Scheduled" ${issue.status === 'Maintenance Scheduled' ? 'selected' : ''}>Maintenance Scheduled</option>
+                <option value="In Progress" ${issue.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                <option value="Resolved" ${issue.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+              </select>
+
+              <button
+                type="button"
+                onclick="confirmDeleteIssue('${issue.id}')"
+                class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
+                aria-label="Remove barrier report"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       4. VIEW SWITCHING & FILTER CONTROLS
+       ========================================================================== */
+    function switchView(viewName) {
+      currentView = viewName;
+      const dirView = document.getElementById('view-directory');
+      const issView = document.getElementById('view-issues');
+      const tabDir = document.getElementById('tab-directory');
+      const tabIss = document.getElementById('tab-issues');
+
+      if (viewName === 'directory') {
+        dirView.classList.remove('hidden');
+        issView.classList.add('hidden');
+        tabDir.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-50 text-blue-700 transition cursor-pointer';
+        tabDir.setAttribute('aria-current', 'page');
+        tabIss.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center gap-2 cursor-pointer';
+        tabIss.removeAttribute('aria-current');
+      } else {
+        dirView.classList.add('hidden');
+        issView.classList.remove('hidden');
+        tabIss.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold bg-blue-50 text-blue-700 transition flex items-center gap-2 cursor-pointer';
+        tabIss.setAttribute('aria-current', 'page');
+        tabDir.className = 'px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+        tabDir.removeAttribute('aria-current');
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-category').value = 'ALL';
+      document.getElementById('filter-status').value = 'ALL';
+      applyFilters();
+    }
+
+    /* ==========================================================================
+       5. FACILITY FORM MODAL, VALIDATION, AND CRUD OPERATIONS
+       ========================================================================== */
+    function populateFeatureCheckboxes(selectedFeatures = []) {
+      const container = document.getElementById('features-checkbox-grid');
+      container.innerHTML = FEATURE_OPTIONS.map((feat, idx) => {
+        const checked = selectedFeatures.includes(feat) ? 'checked' : '';
+        return `
+          <label for="feat-chk-${idx}" class="flex items-center gap-2 text-xs font-medium text-slate-800 bg-white px-3 py-2 rounded-lg border border-slate-200 hover:border-blue-400 cursor-pointer">
+            <input type="checkbox" id="feat-chk-${idx}" name="facility-features" value="${escapeHTML(feat)}" ${checked} class="w-4 h-4 text-blue-700 rounded border-slate-300" />
+            <span>${escapeHTML(feat)}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function clearFacilityErrors() {
+      ['err-facility-name', 'err-facility-zone', 'err-facility-notes'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+    }
+
+    function openFacilityModal(facilityId = null) {
+      clearFacilityErrors();
+      const modal = document.getElementById('facility-modal');
+      const title = document.getElementById('facility-modal-title');
+
+      if (facilityId) {
+        const existing = facilities.find(f => f.id === facilityId);
+        if (!existing) return;
+        title.textContent = 'Edit Campus Facility Record';
+        document.getElementById('facility-id').value = existing.id;
+        document.getElementById('facility-name').value = existing.name;
+        document.getElementById('facility-zone').value = existing.zone;
+        document.getElementById('facility-category').value = existing.category;
+        document.getElementById('facility-status').value = existing.status;
+        document.getElementById('facility-notes').value = existing.notes;
+        populateFeatureCheckboxes(existing.features || []);
+      } else {
+        title.textContent = 'Add Campus Facility Record';
+        document.getElementById('facility-form').reset();
+        document.getElementById('facility-id').value = '';
+        populateFeatureCheckboxes([]);
+      }
+
+      modal.classList.remove('hidden');
+      document.getElementById('facility-name').focus();
+    }
+
+    function closeFacilityModal() {
+      document.getElementById('facility-modal').classList.add('hidden');
+    }
+
+    function handleFacilitySubmit(event) {
+      event.preventDefault();
+      clearFacilityErrors();
+
+      const id = document.getElementById('facility-id').value.trim();
+      const name = document.getElementById('facility-name').value.trim();
+      const zone = document.getElementById('facility-zone').value.trim();
+      const category = document.getElementById('facility-category').value;
+      const status = document.getElementById('facility-status').value;
+      const notes = document.getElementById('facility-notes').value.trim();
+
+      const selectedFeatures = Array.from(
+        document.querySelectorAll('input[name="facility-features"]:checked')
+      ).map(cb => cb.value);
+
+      // Client-side validation
+      let isValid = true;
+      if (name.length < 3) {
+        showFieldError('err-facility-name', 'Please enter a valid building or location name (at least 3 characters).');
+        isValid = false;
+      }
+      if (zone.length < 2) {
+        showFieldError('err-facility-zone', 'Please specify the campus zone or gate sector.');
+        isValid = false;
+      }
+      if (notes.length < 10) {
+        showFieldError('err-facility-notes', 'Please provide helpful accessibility details (at least 10 characters).');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        showToast('Please fix the highlighted form errors.', 'error');
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+
+      if (id) {
+        // Update existing record
+        const index = facilities.findIndex(f => f.id === id);
+        if (index !== -1) {
+          facilities[index] = {
+            ...facilities[index],
+            name,
+            zone,
+            category,
+            status,
+            features: selectedFeatures,
+            notes,
+            updatedAt: today
+          };
+          showToast(`Updated accessibility record for "${name}".`, 'success');
+        }
+      } else {
+        // Add new record
+        const newFacility = {
+          id: 'fac-' + Date.now(),
+          name,
+          zone,
+          category,
+          status,
+          features: selectedFeatures,
+          notes,
+          updatedAt: today
+        };
+        facilities.unshift(newFacility);
+        showToast(`Added "${name}" to the campus portal.`, 'success');
+      }
+
+      saveState();
+      renderAll();
+      closeFacilityModal();
+    }
+
+    function quickUpdateFacilityStatus(facilityId, newStatus) {
+      const target = facilities.find(f => f.id === facilityId);
+      if (!target) return;
+
+      target.status = newStatus;
+      target.updatedAt = new Date().toISOString().split('T')[0];
+      saveState();
+      renderAll();
+      showToast(`Status for "${target.name}" changed to ${newStatus}.`, 'success');
+    }
+
+    function confirmDeleteFacility(facilityId) {
+      const target = facilities.find(f => f.id === facilityId);
+      if (!target) return;
+
+      openConfirmModal(
+        'Delete Facility Record',
+        `Are you sure you want to remove "${target.name}" from the accessibility directory?`,
+        () => {
+          facilities = facilities.filter(f => f.id !== facilityId);
+          saveState();
+          renderAll();
+          showToast(`Removed "${target.name}".`, 'info');
+        }
+      );
+    }
+
+    /* ==========================================================================
+       6. ISSUE / BARRIER REPORTING & PROGRESS TRACKING
+       ========================================================================== */
+    function clearIssueErrors() {
+      ['err-issue-facility', 'err-issue-description', 'err-issue-reporter'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+    }
+
+    function openIssueModal(preselectedFacilityId = null) {
+      clearIssueErrors();
+      document.getElementById('issue-form').reset();
+
+      const selectEl = document.getElementById('issue-facility-select');
+      if (facilities.length === 0) {
+        selectEl.innerHTML = `<option value="">No facilities available — add a facility first</option>`;
+      } else {
+        selectEl.innerHTML = facilities.map(f =>
+          `<option value="${f.id}" ${f.id === preselectedFacilityId ? 'selected' : ''}>${escapeHTML(f.name)} (${escapeHTML(f.zone)})</option>`
+        ).join('');
+      }
+
+      document.getElementById('issue-modal').classList.remove('hidden');
+      document.getElementById('issue-description').focus();
+    }
+
+    function closeIssueModal() {
+      document.getElementById('issue-modal').classList.add('hidden');
+    }
+
+    function handleIssueSubmit(event) {
+      event.preventDefault();
+      clearIssueErrors();
+
+      const facilityId = document.getElementById('issue-facility-select').value;
+      const type = document.getElementById('issue-type').value;
+      const priority = document.getElementById('issue-priority').value;
+      const description = document.getElementById('issue-description').value.trim();
+      const reporter = document.getElementById('issue-reporter').value.trim();
+
+      let isValid = true;
+      if (!facilityId) {
+        showFieldError('err-issue-facility', 'Please select an affected campus facility.');
+        isValid = false;
+      }
+      if (description.length < 10) {
+        showFieldError('err-issue-description', 'Please describe the barrier in at least 10 characters.');
+        isValid = false;
+      }
+      if (reporter.length < 2) {
+        showFieldError('err-issue-reporter', 'Please enter your name or campus role.');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        showToast('Please complete all required fields in the barrier report.', 'error');
+        return;
+      }
+
+      const facility = facilities.find(f => f.id === facilityId);
+      const today = new Date().toISOString().split('T')[0];
+
+      const newIssue = {
+        id: 'iss-' + Date.now(),
+        facilityId,
+        facilityName: facility ? facility.name : 'Campus Location',
+        type,
+        priority,
+        description,
+        reporter,
+        status: 'Reported',
+        createdAt: today
+      };
+
+      issues.unshift(newIssue);
+
+      // Automatically flag facility status if High priority barrier reported
+      if (facility && priority === 'High' && facility.status === 'Fully Accessible') {
+        facility.status = 'Inaccessible / Barrier Reported';
+        facility.updatedAt = today;
+      }
+
+      saveState();
+      renderAll();
+      closeIssueModal();
+      switchView('issues');
+      showToast('Barrier report logged and added to the progress tracker.', 'success');
+    }
+
+    function updateIssueStage(issueId, newStage) {
+      const target = issues.find(i => i.id === issueId);
+      if (!target) return;
+
+      target.status = newStage;
+      saveState();
+      renderAll();
+      showToast(`Ticket status updated to "${newStage}".`, 'success');
+    }
+
+    function confirmDeleteIssue(issueId) {
+      openConfirmModal(
+        'Remove Barrier Report',
+        'Are you sure you want to delete this barrier report from the tracker?',
+        () => {
+          issues = issues.filter(i => i.id !== issueId);
+          saveState();
+          renderAll();
+          showToast('Barrier report removed.', 'info');
+        }
+      );
+    }
+
+    /* ==========================================================================
+       7. DATA EXPORT (CSV / JSON) & DEMO RESET
+       ========================================================================== */
+    function exportDataCSV() {
+      const headers = ['ID', 'Building Name', 'Zone', 'Category', 'Accessibility Status', 'Features', 'Notes', 'Last Updated'];
+      const rows = facilities.map(f => [
+        f.id,
+        `"${(f.name || '').replace(/"/g, '""')}"`,
+        `"${(f.zone || '').replace(/"/g, '""')}"`,
+        `"${(f.category || '').replace(/"/g, '""')}"`,
+        `"${(f.status || '').replace(/"/g, '""')}"`,
+        `"${(f.features || []).join('; ').replace(/"/g, '""')}"`,
+        `"${(f.notes || '').replace(/"/g, '""')}"`,
+        f.updatedAt || ''
+      ]);
+
+      const csvContent = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      triggerDownload(csvContent, 'campus_accessibility_report.csv', 'text/csv;charset=utf-8;');
+      showToast('Exported campus accessibility report as CSV.', 'success');
+    }
+
+    function exportDataJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        portal: 'CampusAccess Portal',
+        facilities,
+        issues
+      };
+      triggerDownload(JSON.stringify(payload, null, 2), 'campus_accessibility_data.json', 'application/json');
+      showToast('Exported complete portal backup as JSON.', 'success');
+    }
+
+    function triggerDownload(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openResetModal() {
+      openConfirmModal(
+        'Reset Demo Data',
+        'This will restore the default university sample buildings and barrier reports, overwriting local edits. Continue?',
+        () => {
+          facilities = structuredClone(DEFAULT_FACILITIES);
+          issues = structuredClone(DEFAULT_ISSUES);
+          saveState();
+          resetFilters();
+          renderAll();
+          showToast('Default campus sample data restored.', 'info');
+        }
+      );
+    }
+
+    /* ==========================================================================
+       8. CONFIRMATION MODAL, TOAST NOTIFICATIONS & UTILITIES
+       ========================================================================== */
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-modal-action-btn').addEventListener('click', () => {
+      if (typeof pendingConfirmCallback === 'function') {
+        pendingConfirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    function showFieldError(elementId, message) {
+      const el = document.getElementById(elementId);
+      if (el) {
+        el.textContent = message;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      const styles = {
+        success: 'bg-emerald-900 text-white border-emerald-700',
+        error: 'bg-rose-900 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700'
+      }[type] || 'bg-slate-900 text-white border-slate-700';
+
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl border shadow-lg text-sm font-medium transition-all duration-300 ${styles}`;
+      toast.innerHTML = `
+        <span>${escapeHTML(message)}</span>
+        <button type="button" class="text-white/80 hover:text-white font-bold text-base leading-none cursor-pointer" aria-label="Dismiss notification">&times;</button>
+      `;
+
+      toast.querySelector('button').addEventListener('click', () => toast.remove());
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 4200);
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Close open modals on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeFacilityModal();
+        closeIssueModal();
+        closeConfirmModal();
+      }
+    });
+
+    // Initialize application on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
